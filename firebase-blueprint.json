@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "ShoppingItem": {
+      "title": "ShoppingItem",
+      "description": "Artículo de la lista de la compra con precio unitario, cantidad y estado de compra en tienda.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "unitLabel": { "type": "string" },
+        "unitPriceEur": { "type": "number" },
+        "purchased": { "type": "boolean" },
+        "barcode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "quantity",
+        "unitLabel",
+        "unitPriceEur",
+        "purchased",
+        "barcode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShoppingConfig": {
+      "title": "ShoppingConfig",
+      "description": "Configuración del presupuesto para la compra actual.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "budgetEur": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "budgetEur", "updatedAt"]
+    },
+    "PriceHistoryEntry": {
+      "title": "PriceHistoryEntry",
+      "description": "Último precio real pagado en ticket por un producto del usuario.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "normalizedKey": { "type": "string" },
+        "displayName": { "type": "string" },
+        "category": { "type": "string" },
+        "lastPriceEur": { "type": "number" },
+        "storeName": { "type": "string" },
+        "barcode": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "normalizedKey",
+        "displayName",
+        "category",
+        "lastPriceEur",
+        "storeName",
+        "barcode",
+        "updatedAt"
+      ]
+    },
+    "DailyMealEntry": {
+      "title": "DailyMealEntry",
+      "description": "Registro diario de comidas y snacks con calorías, macros y avisos acumulados.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "mealType": { "type": "string" },
+        "title": { "type": "string" },
+        "source": { "type": "string" },
+        "caloriesKcal": { "type": "integer" },
+        "proteinGrams": { "type": "number" },
+        "carbsGrams": { "type": "number" },
+        "fatGrams": { "type": "number" },
+        "highSugar": { "type": "boolean" },
+        "highSalt": { "type": "boolean" },
+        "ultraprocessed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "mealType",
+        "title",
+        "source",
+        "caloriesKcal",
+        "proteinGrams",
+        "carbsGrams",
+        "fatGrams",
+        "highSugar",
+        "highSalt",
+        "ultraprocessed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/shopping_items/{itemId}": {
+      "schema": { "$ref": "#/entities/ShoppingItem" },
+      "description": "Artículos personales de la lista de la compra del usuario."
+    },
+    "/users/{userId}/shopping_config/{configId}": {
+      "schema": { "$ref": "#/entities/ShoppingConfig" },
+      "description": "Preferencias y presupuesto de la compra actual del usuario."
+    },
+    "/users/{userId}/price_history/{priceId}": {
+      "schema": { "$ref": "#/entities/PriceHistoryEntry" },
+      "description": "Historial personal de últimos precios extraídos de tickets de supermercado."
+    },
+    "/users/{userId}/daily_meals/{mealId}": {
+      "schema": { "$ref": "#/entities/DailyMealEntry" },
+      "description": "Registro diario de platos y productos consumidos."
+    }
+  }
+}

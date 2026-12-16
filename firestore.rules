@@ -1,0 +1,303 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Denegación por defecto
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && !id.matches('.*(/|\\.\\.).*');
+    }
+
+    function isValidShoppingItem(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'name',
+          'category',
+          'quantity',
+          'unitLabel',
+          'unitPriceEur',
+          'purchased',
+          'barcode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'name',
+          'category',
+          'quantity',
+          'unitLabel',
+          'unitPriceEur',
+          'purchased',
+          'barcode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == userId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 120
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 50
+        && data.quantity is int
+        && data.quantity >= 1
+        && data.quantity <= 999
+        && data.unitLabel is string
+        && data.unitLabel.size() <= 30
+        && data.unitPriceEur is number
+        && data.unitPriceEur >= 0
+        && data.unitPriceEur <= 10000
+        && data.purchased is bool
+        && data.barcode is string
+        && data.barcode.size() <= 40
+        && data.createdAt is timestamp
+        && data.createdAt <= request.time
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time;
+    }
+
+    function isValidShoppingConfig(data, userId) {
+      return data.keys().hasAll(['userId', 'budgetEur', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'budgetEur', 'updatedAt'])
+        && data.userId is string
+        && data.userId == userId
+        && data.budgetEur is number
+        && data.budgetEur >= 0
+        && data.budgetEur <= 50000
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time;
+    }
+
+    function isValidPriceHistoryEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'normalizedKey',
+          'displayName',
+          'category',
+          'lastPriceEur',
+          'storeName',
+          'barcode',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'normalizedKey',
+          'displayName',
+          'category',
+          'lastPriceEur',
+          'storeName',
+          'barcode',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == userId
+        && data.normalizedKey is string
+        && data.normalizedKey.size() >= 1
+        && data.normalizedKey.size() <= 120
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 50
+        && data.lastPriceEur is number
+        && data.lastPriceEur >= 0
+        && data.lastPriceEur <= 10000
+        && data.storeName is string
+        && data.storeName.size() <= 80
+        && data.barcode is string
+        && data.barcode.size() <= 40
+        && data.updatedAt is timestamp
+        && data.updatedAt <= request.time;
+    }
+
+    function isValidDailyMealEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'dateKey',
+          'mealType',
+          'title',
+          'source',
+          'caloriesKcal',
+          'proteinGrams',
+          'carbsGrams',
+          'fatGrams',
+          'highSugar',
+          'highSalt',
+          'ultraprocessed',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'dateKey',
+          'mealType',
+          'title',
+          'source',
+          'caloriesKcal',
+          'proteinGrams',
+          'carbsGrams',
+          'fatGrams',
+          'highSugar',
+          'highSalt',
+          'ultraprocessed',
+          'createdAt'
+        ])
+        && data.userId is string
+        && data.userId == userId
+        && data.dateKey is string
+        && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.mealType is string
+        && data.mealType.size() >= 1
+        && data.mealType.size() <= 30
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.source in ['photo', 'barcode']
+        && data.caloriesKcal is int
+        && data.caloriesKcal >= 0
+        && data.caloriesKcal <= 15000
+        && data.proteinGrams is number
+        && data.proteinGrams >= 0
+        && data.proteinGrams <= 1000
+        && data.carbsGrams is number
+        && data.carbsGrams >= 0
+        && data.carbsGrams <= 1000
+        && data.fatGrams is number
+        && data.fatGrams >= 0
+        && data.fatGrams <= 1000
+        && data.highSugar is bool
+        && data.highSalt is bool
+        && data.ultraprocessed is bool
+        && data.createdAt is timestamp
+        && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/shopping_items/{itemId} {
+      allow get: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(itemId);
+
+      allow list: if isSignedIn()
+        && request.auth.uid == userId;
+
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(itemId)
+        && isValidShoppingItem(request.resource.data, userId);
+
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(itemId)
+        && isValidShoppingItem(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'category',
+          'quantity',
+          'unitLabel',
+          'unitPriceEur',
+          'purchased',
+          'barcode',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(itemId);
+    }
+
+    match /users/{userId}/shopping_config/{configId} {
+      allow get: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(configId);
+
+      allow list: if isSignedIn()
+        && request.auth.uid == userId;
+
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(configId)
+        && isValidShoppingConfig(request.resource.data, userId);
+
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(configId)
+        && isValidShoppingConfig(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'budgetEur',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(configId);
+    }
+
+    match /users/{userId}/price_history/{priceId} {
+      allow get: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(priceId);
+
+      allow list: if isSignedIn()
+        && request.auth.uid == userId;
+
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(priceId)
+        && isValidPriceHistoryEntry(request.resource.data, userId);
+
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(priceId)
+        && isValidPriceHistoryEntry(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'normalizedKey',
+          'displayName',
+          'category',
+          'lastPriceEur',
+          'storeName',
+          'barcode',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(priceId);
+    }
+
+    match /users/{userId}/daily_meals/{mealId} {
+      allow get: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(mealId);
+
+      allow list: if isSignedIn()
+        && request.auth.uid == userId;
+
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(mealId)
+        && isValidDailyMealEntry(request.resource.data, userId);
+
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(mealId);
+    }
+  }
+}

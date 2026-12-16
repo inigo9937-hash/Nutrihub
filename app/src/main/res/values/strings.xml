@@ -1,0 +1,118 @@
+<resources>
+    <string name="app_name">NutriCata</string>
+
+    <!-- Navigation -->
+    <string name="nav_scan">Escanear</string>
+    <string name="nav_compare">Comparar</string>
+    <string name="nav_history">Historial</string>
+
+    <!-- Scanner Screen -->
+    <string name="scanner_subtitle">Apunta al código de barras de dos o más productos para evaluarlos</string>
+    <string name="scanner_camera_permission_title">Activa la cámara para escanear</string>
+    <string name="scanner_camera_permission_body">NutriCata lee códigos de barras en tiempo real con procesamiento en el dispositivo para analizar ingredientes, Nutri-Score y grado NOVA.</string>
+    <string name="scanner_grant_camera">Permitir cámara</string>
+    <string name="scanner_enter_barcode">Introducir código</string>
+    <string name="scanner_search_product">Buscar producto</string>
+    <string name="scanner_pick_image">Desde foto</string>
+    <string name="scanner_torch_toggle">Alternar linterna</string>
+    <string name="scanner_paused_hint">Escáner en pausa mientras revisas el producto</string>
+    <string name="scanner_searching_barcode">Consultando Open Food Facts…</string>
+    <string name="scanner_product_not_found">No encontramos ese código en Open Food Facts. Comprueba los dígitos o busca por nombre.</string>
+    <string name="scanner_network_error">No se pudo conectar con Open Food Facts. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="scanner_photo_no_barcode">No detectamos ningún código de barras en la imagen seleccionada.</string>
+
+    <!-- Dialogs & Sheets -->
+    <string name="manual_barcode_title">Introducir código de barras</string>
+    <string name="manual_barcode_hint">Ej. 8410100021011 (EAN-13 / UPC)</string>
+    <string name="manual_barcode_submit">Analizar producto</string>
+    <string name="search_dialog_title">Buscar en Open Food Facts</string>
+    <string name="search_dialog_hint">Ej. yogur griego, crema de cacahuete, avena…</string>
+    <string name="search_dialog_empty">Escribe un nombre o marca para buscar productos reales.</string>
+    <string name="search_dialog_no_results">Sin coincidencias para esa búsqueda.</string>
+    <string name="cancel">Cancelar</string>
+    <string name="close">Cerrar</string>
+
+    <!-- Product Quick Sheet & Detail -->
+    <string name="add_to_compare">Añadir a comparativa</string>
+    <string name="remove_from_compare">Quitar de comparativa</string>
+    <string name="compare_now">Comparar ahora</string>
+    <string name="view_detail">Ver análisis completo</string>
+    <string name="scan_another">Escanear siguiente</string>
+    <string name="compare_tray_full">Máximo 3 productos en comparativa. Quita uno para añadir este.</string>
+    <string name="ingredients_section">Lista de ingredientes</string>
+    <string name="ingredients_missing">Lista de ingredientes no declarada en la ficha.</string>
+    <string name="additives_section">Aditivos detectados</string>
+    <string name="additives_none">Sin aditivos declarados</string>
+    <string name="nutrients_section">Semáforo cualitativo de nutrientes</string>
+    <string name="origin_tags_section">Perfil de elaboración y dieta</string>
+    <string name="allergens_section">Alérgenos</string>
+    <string name="allergens_none">Sin alérgenos declarados</string>
+
+    <!-- Compare Screen -->
+    <string name="compare_title">Comparativa cualitativa</string>
+    <string name="compare_empty_title">Tu mesa de cata está vacía</string>
+    <string name="compare_empty_body">Escanea o busca al menos 2 productos alimenticios para obtener un veredicto cualitativo claro sobre su procesamiento, aditivos y perfil nutricional.</string>
+    <string name="compare_need_one_more">Añade al menos 1 producto más para iniciar la comparativa cualitativa.</string>
+    <string name="compare_add_product">Añadir producto</string>
+    <string name="compare_clear">Vaciar</string>
+    <string name="compare_save">Guardar comparativa</string>
+    <string name="compare_saved_toast">Comparativa guardada en el historial</string>
+    <string name="compare_verdict_label">VEREDICTO CUALITATIVO</string>
+    <string name="compare_matrix_title">Matriz de criterios cualitativos</string>
+    <string name="compare_strengths">Puntos fuertes</string>
+    <string name="compare_watchouts">Aspectos a vigilar</string>
+
+    <!-- History Screen -->
+    <string name="history_title">Historial y despensa</string>
+    <string name="history_empty_title">Aún no has escaneado productos</string>
+    <string name="history_empty_body">Los productos que analices aparecerán aquí para consultar su calidad o compararlos al instante.</string>
+    <string name="history_saved_comparisons">Comparativas guardadas</string>
+    <string name="history_recent_scans">Productos analizados</string>
+    <string name="history_filter_all">Todos</string>
+    <string name="history_filter_clean">NOVA 1–2</string>
+    <string name="history_filter_nutri_ab">Nutri-Score A–B</string>
+    <string name="history_filter_no_additives">Sin aditivos</string>
+    <string name="history_delete_item">Eliminar del historial</string>
+
+    <!-- Health Alerts -->
+    <string name="alerts_profile_button">Alertas de salud</string>
+    <string name="alerts_profile_title">Perfil de alertas alimentarias</string>
+    <string name="alerts_profile_subtitle">Activa las alertas que saltarán automáticamente al escanear o consultar un producto.</string>
+    <string name="alert_popup_title">¡Alerta alimentaria detectada!</string>
+    <string name="alert_popup_dismiss">Entendido, ver producto</string>
+    <string name="alert_popup_configure">Ajustar alertas</string>
+    <string name="alerts_section_title">Alertas activas para tu perfil</string>
+    <string name="alerts_none_detected">Sin alertas para las condiciones activas en tu perfil</string>
+
+    <!-- Meal Photo Calorie Analyzer -->
+    <string name="nav_meal_photo">Plato</string>
+    <string name="meal_photo_title">Estimar calorías del plato</string>
+    <string name="meal_photo_subtitle">Fotografía o elige cualquier plato para estimar sus calorías aproximadas, macros, calidad y alertas.</string>
+    <string name="meal_take_photo">Hacer foto</string>
+    <string name="meal_pick_photo">Elegir de galería</string>
+    <string name="meal_analyzing">Analizando ingredientes y estimando ración…</string>
+    <string name="meal_refining">Afinando calorías con tus respuestas…</string>
+    <string name="meal_retry">Volver a analizar</string>
+    <string name="meal_ingredients_detected">Ingredientes identificados</string>
+    <string name="meal_guide_title">Afina el cálculo con preguntas guía</string>
+    <string name="meal_guide_subtitle">Elige las respuestas que correspondan a tu plato para ajustar las calorías con mayor precisión.</string>
+    <string name="meal_guide_recalculate">Recalcular calorías</string>
+    <string name="meal_refined_badge">Cálculo afinado</string>
+
+    <!-- Shopping List & Live Cart -->
+    <string name="nav_shopping_list">Lista</string>
+    <string name="shopping_title">Lista y carrito</string>
+    <string name="shopping_auth_title">Tu lista de la compra sincronizada</string>
+    <string name="shopping_auth_body">Inicia sesión con Google para preparar tu lista antes de ir al supermercado, usar sugerencias inteligentes y calcular lo que gastas en tiempo real.</string>
+    <string name="shopping_google_signin">Continuar con Google</string>
+    <string name="shopping_sign_out">Salir</string>
+    <string name="shopping_price_disclaimer">Los supermercados no publican precios en directo por código de barras. Introduce el precio al añadir o al meter el producto en el carrito para calcular tu gasto real.</string>
+    <string name="shopping_cart_total_label">En el carrito</string>
+    <string name="shopping_pending_label">Pendiente est.</string>
+    <string name="shopping_projected_label">Total previsto</string>
+    <string name="shopping_budget_label">Presupuesto</string>
+    <string name="shopping_add_item">Añadir</string>
+    <string name="shopping_ai_helper">Asistente IA</string>
+    <string name="shopping_clear_purchased">Limpiar carrito</string>
+    <string name="shopping_add_to_list">Añadir a la lista</string>
+</resources>
