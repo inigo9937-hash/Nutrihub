@@ -38,6 +38,7 @@ private val LightColorScheme =
     error = QualityGradeE,
     onError = OnEmerald,
     errorContainer = QualityGradeEContainer,
+    onErrorContainer = CharcoalInk,
   )
 
 private val DarkColorScheme =
@@ -62,7 +63,10 @@ private val DarkColorScheme =
     surfaceContainerHigh = DeepForestContainerHigh,
     outline = DarkStoneOutline,
     outlineVariant = DarkStoneOutline,
-    error = QualityGradeE,
+    error = DarkError,
+    onError = DarkOnError,
+    errorContainer = DarkErrorContainer,
+    onErrorContainer = DarkOnErrorContainer,
   )
 
 val NutriCataShapes =

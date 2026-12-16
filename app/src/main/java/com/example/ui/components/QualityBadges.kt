@@ -33,18 +33,20 @@ import com.example.ui.theme.QualityGradeB
 import com.example.ui.theme.QualityGradeBContainer
 import com.example.ui.theme.QualityGradeC
 import com.example.ui.theme.QualityGradeCContainer
+import com.example.ui.theme.QualityGradeCInk
 import com.example.ui.theme.QualityGradeD
 import com.example.ui.theme.QualityGradeDContainer
 import com.example.ui.theme.QualityGradeE
 import com.example.ui.theme.QualityGradeEContainer
 import com.example.ui.theme.QualityUnknown
 import com.example.ui.theme.QualityUnknownContainer
+import java.util.Locale
 
 fun nutriScoreColor(grade: NutriScoreGrade): Pair<Color, Color> =
   when (grade) {
     NutriScoreGrade.A -> QualityGradeA to QualityGradeAContainer
     NutriScoreGrade.B -> QualityGradeB to QualityGradeBContainer
-    NutriScoreGrade.C -> QualityGradeC to QualityGradeCContainer
+    NutriScoreGrade.C -> QualityGradeCInk to QualityGradeCContainer
     NutriScoreGrade.D -> QualityGradeD to QualityGradeDContainer
     NutriScoreGrade.E -> QualityGradeE to QualityGradeEContainer
     NutriScoreGrade.UNKNOWN -> QualityUnknown to QualityUnknownContainer
@@ -54,7 +56,7 @@ fun novaColor(nova: NovaGroup): Pair<Color, Color> =
   when (nova) {
     NovaGroup.NOVA_1 -> QualityGradeA to QualityGradeAContainer
     NovaGroup.NOVA_2 -> QualityGradeB to QualityGradeBContainer
-    NovaGroup.NOVA_3 -> QualityGradeC to QualityGradeCContainer
+    NovaGroup.NOVA_3 -> QualityGradeCInk to QualityGradeCContainer
     NovaGroup.NOVA_4 -> QualityGradeE to QualityGradeEContainer
     NovaGroup.UNKNOWN -> QualityUnknown to QualityUnknownContainer
   }
@@ -63,14 +65,14 @@ fun tierColor(tier: QualityTier): Pair<Color, Color> =
   when (tier) {
     QualityTier.EXCELLENT -> QualityGradeA to QualityGradeAContainer
     QualityTier.GOOD -> QualityGradeB to QualityGradeBContainer
-    QualityTier.MODERATE -> QualityGradeC to QualityGradeCContainer
+    QualityTier.MODERATE -> QualityGradeCInk to QualityGradeCContainer
     QualityTier.POOR -> QualityGradeE to QualityGradeEContainer
   }
 
 fun nutrientLevelColor(level: NutrientLevel): Pair<Color, Color> =
   when (level) {
     NutrientLevel.LOW -> QualityGradeA to QualityGradeAContainer
-    NutrientLevel.MODERATE -> QualityGradeC to QualityGradeCContainer
+    NutrientLevel.MODERATE -> QualityGradeCInk to QualityGradeCContainer
     NutrientLevel.HIGH -> QualityGradeE to QualityGradeEContainer
     NutrientLevel.UNKNOWN -> QualityUnknown to QualityUnknownContainer
   }
@@ -155,7 +157,7 @@ fun EcoScoreBadge(
     when (eco) {
       EcoScoreGrade.A -> QualityGradeA to QualityGradeAContainer
       EcoScoreGrade.B -> QualityGradeB to QualityGradeBContainer
-      EcoScoreGrade.C -> QualityGradeC to QualityGradeCContainer
+      EcoScoreGrade.C -> QualityGradeCInk to QualityGradeCContainer
       EcoScoreGrade.D -> QualityGradeD to QualityGradeDContainer
       EcoScoreGrade.E -> QualityGradeE to QualityGradeEContainer
       EcoScoreGrade.UNKNOWN -> QualityUnknown to QualityUnknownContainer
@@ -234,7 +236,7 @@ fun NutrientTrafficRow(
         )
         if (gramsPer100g != null) {
           Text(
-            text = "${String.format("%.1f", gramsPer100g)} g / 100 g",
+            text = "${String.format(Locale.forLanguageTag("es-ES"), "%.1f", gramsPer100g)} g / 100 g",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

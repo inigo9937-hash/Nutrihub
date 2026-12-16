@@ -4,6 +4,7 @@ import androidx.annotation.Keep
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.Exclude
+import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
 import java.text.Normalizer
 
@@ -41,6 +42,7 @@ enum class SupermarketSection(val labelEs: String) {
 }
 
 @Keep
+@IgnoreExtraProperties
 data class ShoppingItem(
   @DocumentId val id: String = "",
   val userId: String = "",
@@ -60,6 +62,7 @@ data class ShoppingItem(
 }
 
 @Keep
+@IgnoreExtraProperties
 data class ShoppingConfig(
   @DocumentId val id: String = "",
   val userId: String = "",
@@ -68,6 +71,7 @@ data class ShoppingConfig(
 )
 
 @Keep
+@IgnoreExtraProperties
 data class PriceHistoryEntry(
   @DocumentId val id: String = "",
   val userId: String = "",

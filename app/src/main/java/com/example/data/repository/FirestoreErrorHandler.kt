@@ -2,6 +2,8 @@ package com.example.data.repository
 
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -20,6 +22,12 @@ fun handleFirestoreError(
   path: String,
   auth: FirebaseAuth,
 ) {
+  val rootError =
+    generateSequence(error) { it.cause }
+      .filterIsInstance<FirebaseFirestoreException>()
+      .firstOrNull()
+      ?: generateSequence(error) { it.cause }.firstOrNull { it !is CancellationException }
+      ?: error
   val user = auth.currentUser
   val providers = JSONArray().apply {
     user?.providerData?.forEach { info ->
@@ -34,7 +42,7 @@ fun handleFirestoreError(
     }
   }
   val payload = JSONObject().apply {
-    put("error", error.message ?: error.javaClass.simpleName)
+    put("error", rootError.message ?: rootError.javaClass.simpleName)
     put("operationType", operation.name.lowercase())
     put("path", path)
     put(

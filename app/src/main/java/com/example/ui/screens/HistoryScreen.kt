@@ -241,7 +241,7 @@ private fun SavedComparisonCard(
         }
         IconButton(
           onClick = onDelete,
-          modifier = Modifier.minimumInteractiveComponentSize().size(32.dp),
+          modifier = Modifier.minimumInteractiveComponentSize(),
         ) {
           Icon(
             imageVector = Icons.Outlined.DeleteOutline,

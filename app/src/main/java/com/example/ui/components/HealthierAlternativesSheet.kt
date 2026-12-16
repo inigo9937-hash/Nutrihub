@@ -250,7 +250,7 @@ private fun AlternativeCard(
       ) {
         FilledTonalButton(
           onClick = onCompare,
-          modifier = Modifier.weight(1f).height(44.dp),
+          modifier = Modifier.weight(1f).height(48.dp),
         ) {
           Icon(Icons.AutoMirrored.Filled.CompareArrows, contentDescription = null, modifier = Modifier.size(16.dp))
           Spacer(Modifier.width(4.dp))
@@ -258,7 +258,7 @@ private fun AlternativeCard(
         }
         OutlinedButton(
           onClick = onAddToList,
-          modifier = Modifier.weight(1f).height(44.dp),
+          modifier = Modifier.weight(1f).height(48.dp),
         ) {
           Icon(Icons.Outlined.AddShoppingCart, contentDescription = null, modifier = Modifier.size(16.dp))
           Spacer(Modifier.width(4.dp))

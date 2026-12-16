@@ -53,7 +53,7 @@ interface FoodDao {
 
 @Database(
   entities = [FoodProductEntity::class, SavedComparisonEntity::class],
-  version = 3,
+  version = 4,
   exportSchema = false,
 )
 @TypeConverters(StringListConverters::class)

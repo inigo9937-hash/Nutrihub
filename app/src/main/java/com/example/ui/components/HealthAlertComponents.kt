@@ -64,8 +64,10 @@ import com.example.data.local.HealthAlertProfile
 import com.example.data.local.HealthProfilesState
 import com.example.domain.logic.AlertSeverity
 import com.example.domain.logic.HealthAlert
+import com.example.ui.theme.CharcoalInk
 import com.example.ui.theme.QualityGradeC
 import com.example.ui.theme.QualityGradeCContainer
+import com.example.ui.theme.QualityGradeCInk
 import com.example.ui.theme.QualityGradeE
 import com.example.ui.theme.QualityGradeEContainer
 
@@ -112,6 +114,7 @@ fun HealthAlertPopUpDialog(
 ) {
   val hasCritical = alerts.any { it.severity == AlertSeverity.CRITICAL }
   val accentColor = if (hasCritical) QualityGradeE else QualityGradeC
+  val dialogAccent = if (hasCritical) MaterialTheme.colorScheme.error else QualityGradeC
 
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -124,7 +127,7 @@ fun HealthAlertPopUpDialog(
           imageVector =
             if (hasCritical) Icons.Filled.ReportProblem else Icons.Outlined.WarningAmber,
           contentDescription = null,
-          tint = accentColor,
+          tint = if (hasCritical) QualityGradeE else QualityGradeCInk,
           modifier = Modifier.padding(10.dp).size(28.dp),
         )
       }
@@ -134,7 +137,7 @@ fun HealthAlertPopUpDialog(
         Text(
           text = stringResource(R.string.alert_popup_title),
           style = MaterialTheme.typography.headlineSmall,
-          color = accentColor,
+          color = dialogAccent,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -159,7 +162,11 @@ fun HealthAlertPopUpDialog(
     confirmButton = {
       Button(
         onClick = onDismiss,
-        colors = ButtonDefaults.buttonColors(containerColor = accentColor),
+        colors =
+          ButtonDefaults.buttonColors(
+            containerColor = accentColor,
+            contentColor = Color.White,
+          ),
         modifier = Modifier.testTag("alert_popup_confirm"),
       ) {
         Text(stringResource(R.string.alert_popup_dismiss))
@@ -187,6 +194,7 @@ fun HealthAlertRowCard(
   modifier: Modifier = Modifier,
 ) {
   val isCritical = alert.severity == AlertSeverity.CRITICAL
+  val badgeFg = if (isCritical) QualityGradeE else QualityGradeCInk
   val fg = if (isCritical) QualityGradeE else QualityGradeC
   val bg = if (isCritical) QualityGradeEContainer else QualityGradeCContainer
 
@@ -204,13 +212,13 @@ fun HealthAlertRowCard(
         imageVector =
           if (isCritical) Icons.Filled.NotificationsActive else Icons.Outlined.WarningAmber,
         contentDescription = null,
-        tint = fg,
+        tint = badgeFg,
         modifier = Modifier.padding(top = 2.dp).size(20.dp),
       )
       Spacer(Modifier.width(10.dp))
       Column(modifier = Modifier.weight(1f)) {
         Surface(
-          color = fg,
+          color = badgeFg,
           shape = RoundedCornerShape(6.dp),
         ) {
           Text(
@@ -226,13 +234,13 @@ fun HealthAlertRowCard(
           text = alert.title,
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = CharcoalInk,
         )
         Spacer(Modifier.height(2.dp))
         Text(
           text = alert.detail,
           style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+          color = CharcoalInk.copy(alpha = 0.85f),
         )
       }
     }

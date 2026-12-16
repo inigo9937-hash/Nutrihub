@@ -120,6 +120,8 @@ data class FoodProduct(
   val proteins100g: Double?,
   val scannedAt: Long,
   val categoriesTags: List<String> = emptyList(),
+  val carbs100g: Double? = null,
+  val fat100g: Double? = null,
 )
 
 enum class QualityTier(val labelEs: String) {

@@ -186,12 +186,19 @@ class MultiProfileAndDiaryTest {
         proteins100g = 6.0,
         scannedAt = 1L,
       )
-    val productDraft = buildDailyMealDraftFromProduct(snackProduct, "Snack", 0.5, "2026-12-15")
-    assertEquals("barcode", productDraft.source)
-    assertEquals(240, productDraft.caloriesKcal)
-    assertEquals(3.0, productDraft.proteinGrams, 0.01)
-    assertTrue(productDraft.highSugar)
-    assertTrue(productDraft.ultraprocessed)
-    assertFalse(productDraft.highSalt)
+    val productDraftFallback = buildDailyMealDraftFromProduct(snackProduct, "Snack", 0.5, "2026-12-15")
+    assertEquals("barcode", productDraftFallback.source)
+    assertEquals(240, productDraftFallback.caloriesKcal)
+    assertEquals(3.0, productDraftFallback.proteinGrams, 0.01)
+    assertEquals(16.0, productDraftFallback.carbsGrams, 0.01)
+    assertEquals(5.5, productDraftFallback.fatGrams, 0.01)
+    assertTrue(productDraftFallback.highSugar)
+    assertTrue(productDraftFallback.ultraprocessed)
+    assertFalse(productDraftFallback.highSalt)
+
+    val fullMacrosProduct = snackProduct.copy(carbs100g = 62.0, fat100g = 21.0)
+    val productDraftExact = buildDailyMealDraftFromProduct(fullMacrosProduct, "Snack", 0.5, "2026-12-15")
+    assertEquals(31.0, productDraftExact.carbsGrams, 0.01)
+    assertEquals(10.5, productDraftExact.fatGrams, 0.01)
   }
 }

@@ -295,7 +295,7 @@ class ShoppingListViewModel(
         .onSuccess {
           _messages.tryEmit(
             if (budgetEur <= 0.0) "Presupuesto desactivado"
-            else "Presupuesto guardado: ${"%.2f".format(budgetEur)} €"
+            else "Presupuesto guardado: ${String.format(Locale.forLanguageTag("es-ES"), "%.2f", budgetEur)} €"
           )
         }
         .onFailure { err ->

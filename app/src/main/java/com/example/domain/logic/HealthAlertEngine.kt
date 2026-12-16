@@ -8,6 +8,7 @@ import com.example.domain.model.NutriScoreGrade
 import com.example.domain.model.NutrientLevel
 import com.example.domain.model.PalmOilStatus
 import com.example.domain.model.QualitativeEvaluation
+import java.util.Locale
 
 enum class AlertCategory(val audienceLabel: String) {
   CELIAC_GLUTEN("Celíacos"),
@@ -174,9 +175,10 @@ object HealthAlertEngine {
     if (profile.alertDiabetesSugar) {
       val sugars = product.sugars100g
       val hasAddedSugars = containsAnyWord(ingredientsLower, addedSugarKeywords)
+      val esLocale = Locale.forLanguageTag("es-ES")
       when {
         product.sugarsLevel == NutrientLevel.HIGH || (sugars != null && sugars >= 15.0) -> {
-          val qty = sugars?.let { " (${String.format("%.1f", it)} g/100 g)" } ?: ""
+          val qty = sugars?.let { " (${String.format(esLocale, "%.1f", it)} g/100 g)" } ?: ""
           alerts.add(
             HealthAlert(
               category = AlertCategory.DIABETES_SUGAR,
@@ -188,7 +190,7 @@ object HealthAlertEngine {
         }
         (product.sugarsLevel == NutrientLevel.MODERATE && hasAddedSugars) ||
           (sugars != null && sugars >= 7.5 && hasAddedSugars) -> {
-          val qty = sugars?.let { " (${String.format("%.1f", it)} g/100 g)" } ?: ""
+          val qty = sugars?.let { " (${String.format(esLocale, "%.1f", it)} g/100 g)" } ?: ""
           alerts.add(
             HealthAlert(
               category = AlertCategory.DIABETES_SUGAR,
@@ -204,9 +206,10 @@ object HealthAlertEngine {
     // 3. Hypertension / High salt detection
     if (profile.alertHypertensionSalt) {
       val salt = product.salt100g
+      val esLocale = Locale.forLanguageTag("es-ES")
       when {
         product.saltLevel == NutrientLevel.HIGH || (salt != null && salt >= 1.25) -> {
-          val qty = salt?.let { " (${String.format("%.2f", it)} g/100 g)" } ?: ""
+          val qty = salt?.let { " (${String.format(esLocale, "%.2f", it)} g/100 g)" } ?: ""
           alerts.add(
             HealthAlert(
               category = AlertCategory.HYPERTENSION_SALT,
@@ -221,7 +224,7 @@ object HealthAlertEngine {
             HealthAlert(
               category = AlertCategory.HYPERTENSION_SALT,
               severity = AlertSeverity.WARNING,
-              title = "Aporte moderado-alto de sal (${String.format("%.2f", salt)} g/100 g)",
+              title = "Aporte moderado-alto de sal (${String.format(esLocale, "%.2f", salt)} g/100 g)",
               detail = "Tenlo en cuenta dentro del límite diario de sodio si padeces hipertensión.",
             )
           )

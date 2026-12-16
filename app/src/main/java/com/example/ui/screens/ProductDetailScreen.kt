@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -57,6 +59,8 @@ import com.example.ui.components.NutriScoreBadge
 import com.example.ui.components.NutrientTrafficRow
 import com.example.ui.components.ProductThumbnail
 import com.example.ui.components.QualityScorePill
+import java.util.Locale
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -78,6 +82,7 @@ fun ProductDetailScreen(
   val product = evaluation.product
 
   Scaffold(
+    contentWindowInsets = WindowInsets.safeDrawing,
     topBar = {
       TopAppBar(
         title = { Text("Análisis cualitativo", style = MaterialTheme.typography.titleLarge) },
@@ -130,7 +135,7 @@ fun ProductDetailScreen(
           Text(
             text =
               listOfNotNull(
-                product.barcode,
+                product.barcode.takeIf { it.isNotBlank() },
                 product.quantity.takeIf { it.isNotBlank() },
               ).joinToString(" · "),
             style = MaterialTheme.typography.labelSmall,
@@ -238,6 +243,44 @@ fun ProductDetailScreen(
         }
       }
 
+      // Energy & Macros snapshot per 100g
+      val hasMacroSnapshot =
+        listOf(
+          product.energyKcal100g,
+          product.proteins100g,
+          product.carbs100g,
+          product.fat100g,
+          product.fiber100g,
+        ).any { it != null }
+      if (hasMacroSnapshot) {
+        val esLocale = Locale.forLanguageTag("es-ES")
+        Text(text = "Información nutricional por 100 g", style = MaterialTheme.typography.titleMedium)
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          product.energyKcal100g?.let {
+            ProductMacroTile("Energía", "${it.roundToInt()} kcal", Modifier.weight(1f))
+          }
+          product.proteins100g?.let {
+            ProductMacroTile("Proteínas", "${String.format(esLocale, "%.1f", it)} g", Modifier.weight(1f))
+          }
+          product.carbs100g?.let {
+            ProductMacroTile("Hidratos", "${String.format(esLocale, "%.1f", it)} g", Modifier.weight(1f))
+          }
+          product.fat100g?.let {
+            ProductMacroTile("Grasas", "${String.format(esLocale, "%.1f", it)} g", Modifier.weight(1f))
+          }
+        }
+        product.fiber100g?.let { fiber ->
+          Text(
+            text = "Fibra alimentaria: ${String.format(esLocale, "%.1f", fiber)} g / 100 g",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+          )
+        }
+      }
+
       // Nutrient Traffic Lights
       Text(text = stringResource(R.string.nutrients_section), style = MaterialTheme.typography.titleMedium)
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -321,6 +364,39 @@ fun ProductDetailScreen(
       }
 
       Spacer(Modifier.height(24.dp))
+    }
+  }
+}
+
+@Composable
+private fun ProductMacroTile(
+  label: String,
+  value: String,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape = RoundedCornerShape(12.dp),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    modifier = modifier,
+  ) {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      modifier = Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+    ) {
+      Text(
+        text = value,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+      )
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+      )
     }
   }
 }

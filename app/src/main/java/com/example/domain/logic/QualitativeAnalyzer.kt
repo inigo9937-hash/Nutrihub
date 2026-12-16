@@ -10,6 +10,7 @@ import com.example.domain.model.NutrientLevel
 import com.example.domain.model.PalmOilStatus
 import com.example.domain.model.QualitativeEvaluation
 import com.example.domain.model.QualityTier
+import java.util.Locale
 import kotlin.math.roundToInt
 
 object QualitativeAnalyzer {
@@ -376,7 +377,7 @@ object QualitativeAnalyzer {
       ComparisonCriterion(
         title = "Azúcares",
         valuesByBarcode = products.associate { p ->
-          val grams = p.sugars100g?.let { " (${String.format("%.1f", it)}g/100g)" } ?: ""
+          val grams = p.sugars100g?.let { " (${String.format(Locale.forLanguageTag("es-ES"), "%.1f", it)}g/100g)" } ?: ""
           p.barcode to "${p.sugarsLevel.labelEs}$grams"
         },
         winningBarcodes = levelWinners { it.sugarsLevel },
@@ -384,7 +385,7 @@ object QualitativeAnalyzer {
       ComparisonCriterion(
         title = "Grasas saturadas",
         valuesByBarcode = products.associate { p ->
-          val grams = p.saturatedFat100g?.let { " (${String.format("%.1f", it)}g/100g)" } ?: ""
+          val grams = p.saturatedFat100g?.let { " (${String.format(Locale.forLanguageTag("es-ES"), "%.1f", it)}g/100g)" } ?: ""
           p.barcode to "${p.saturatedFatLevel.labelEs}$grams"
         },
         winningBarcodes = levelWinners { it.saturatedFatLevel },
@@ -392,7 +393,7 @@ object QualitativeAnalyzer {
       ComparisonCriterion(
         title = "Sal",
         valuesByBarcode = products.associate { p ->
-          val grams = p.salt100g?.let { " (${String.format("%.2f", it)}g/100g)" } ?: ""
+          val grams = p.salt100g?.let { " (${String.format(Locale.forLanguageTag("es-ES"), "%.2f", it)}g/100g)" } ?: ""
           p.barcode to "${p.saltLevel.labelEs}$grams"
         },
         winningBarcodes = levelWinners { it.saltLevel },

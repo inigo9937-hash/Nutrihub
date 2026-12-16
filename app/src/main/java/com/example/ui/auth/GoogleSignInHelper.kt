@@ -137,7 +137,7 @@ suspend fun onGoogleSignInClicked(
       onError("Tipo de credencial inesperado al iniciar sesión con Google.")
     }
   } catch (e: GetCredentialCancellationException) {
-    Log.i(TAG, "Google sign-in cancelled by user")
+    Log.w(TAG, "Google sign-in cancelled by user", e)
   } catch (e: NoCredentialException) {
     Log.e(TAG, "No Google credentials found on device", e)
     onError("No hay ninguna cuenta de Google configurada en este dispositivo.")
@@ -151,12 +151,13 @@ suspend fun onGoogleSignInClicked(
 
 suspend fun signOutUser(context: Context, auth: FirebaseAuth) {
   withContext(NonCancellable) {
-    auth.signOut()
     try {
       val credentialManager = CredentialManager.create(context.applicationContext)
       credentialManager.clearCredentialState(ClearCredentialStateRequest())
     } catch (e: Exception) {
       Log.w(TAG, "Failed to clear credential state on sign-out", e)
+    } finally {
+      auth.signOut()
     }
   }
 }

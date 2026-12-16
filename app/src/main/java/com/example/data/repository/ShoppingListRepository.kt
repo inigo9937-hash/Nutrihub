@@ -15,6 +15,7 @@ import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.snapshots
@@ -61,8 +62,16 @@ class ShoppingListRepository(
         Result.success(list)
       }
       .catch { e ->
-        handleFirestoreError(e, OperationType.LIST, path, auth)
-        emit(Result.failure(e))
+        val firestoreError =
+          generateSequence(e) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+        if (firestoreError == null && e is CancellationException) throw e
+        val loggedError = firestoreError ?: e
+        if (auth.currentUser?.uid == userId) {
+          handleFirestoreError(loggedError, OperationType.LIST, path, auth)
+        }
+        emit(Result.failure(loggedError))
       }
   }
 
@@ -83,8 +92,16 @@ class ShoppingListRepository(
         Result.success(config)
       }
       .catch { e ->
-        handleFirestoreError(e, OperationType.GET, path, auth)
-        emit(Result.failure(e))
+        val firestoreError =
+          generateSequence(e) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+        if (firestoreError == null && e is CancellationException) throw e
+        val loggedError = firestoreError ?: e
+        if (auth.currentUser?.uid == userId) {
+          handleFirestoreError(loggedError, OperationType.GET, path, auth)
+        }
+        emit(Result.failure(loggedError))
       }
   }
 
@@ -104,8 +121,16 @@ class ShoppingListRepository(
         Result.success(entries)
       }
       .catch { e ->
-        handleFirestoreError(e, OperationType.LIST, path, auth)
-        emit(Result.failure(e))
+        val firestoreError =
+          generateSequence(e) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+        if (firestoreError == null && e is CancellationException) throw e
+        val loggedError = firestoreError ?: e
+        if (auth.currentUser?.uid == userId) {
+          handleFirestoreError(loggedError, OperationType.LIST, path, auth)
+        }
+        emit(Result.failure(loggedError))
       }
   }
 
@@ -183,11 +208,13 @@ class ShoppingListRepository(
     unitPriceEur: Double,
     quantity: Long,
   ): Result<Unit> {
+    val cleanId = itemId.trim()
+    if (cleanId.isEmpty()) return Result.failure(IllegalArgumentException("ID de producto inválido."))
     val uid = runCatching { requireUserId() }.getOrElse { return Result.failure(it) }
-    val path = "users/$uid/shopping_items/$itemId"
+    val path = "users/$uid/shopping_items/$cleanId"
     return try {
       itemsCollection(uid)
-        .document(itemId)
+        .document(cleanId)
         .update(
           mapOf(
             "purchased" to purchased,
@@ -214,15 +241,17 @@ class ShoppingListRepository(
     unitLabel: String,
     unitPriceEur: Double,
   ): Result<Unit> {
+    val cleanId = itemId.trim()
+    if (cleanId.isEmpty()) return Result.failure(IllegalArgumentException("ID de producto inválido."))
     val uid = runCatching { requireUserId() }.getOrElse { return Result.failure(it) }
     val cleanName = name.trim().take(120)
     if (cleanName.isEmpty()) {
       return Result.failure(IllegalArgumentException("El nombre no puede quedar vacío."))
     }
-    val path = "users/$uid/shopping_items/$itemId"
+    val path = "users/$uid/shopping_items/$cleanId"
     return try {
       itemsCollection(uid)
-        .document(itemId)
+        .document(cleanId)
         .update(
           mapOf(
             "name" to cleanName,
@@ -244,10 +273,12 @@ class ShoppingListRepository(
   }
 
   suspend fun deleteItem(itemId: String): Result<Unit> {
+    val cleanId = itemId.trim()
+    if (cleanId.isEmpty()) return Result.failure(IllegalArgumentException("ID de producto inválido."))
     val uid = runCatching { requireUserId() }.getOrElse { return Result.failure(it) }
-    val path = "users/$uid/shopping_items/$itemId"
+    val path = "users/$uid/shopping_items/$cleanId"
     return try {
-      itemsCollection(uid).document(itemId).delete().await()
+      itemsCollection(uid).document(cleanId).delete().await()
       Result.success(Unit)
     } catch (e: CancellationException) {
       throw e
@@ -258,10 +289,11 @@ class ShoppingListRepository(
   }
 
   suspend fun clearPurchased(purchasedItems: List<ShoppingItem>): Result<Unit> {
-    if (purchasedItems.isEmpty()) return Result.success(Unit)
+    val validItems = purchasedItems.filter { it.id.isNotBlank() }
+    if (validItems.isEmpty()) return Result.success(Unit)
     val uid = runCatching { requireUserId() }.getOrElse { return Result.failure(it) }
     return try {
-      for (chunk in purchasedItems.chunked(400)) {
+      for (chunk in validItems.chunked(400)) {
         val batch = db.batch()
         for (item in chunk) {
           batch.delete(itemsCollection(uid).document(item.id))
@@ -319,76 +351,85 @@ class ShoppingListRepository(
     val store = receipt.storeName.trim().take(80)
 
     return try {
-      val batch = db.batch()
       val usedExistingIds = mutableSetOf<String>()
       var opsCount = 0
 
-      for (line in selectedItems) {
-        val cleanName = line.name.trim().take(120)
-        if (cleanName.isEmpty()) continue
-        val priceKey = normalizePriceKey(cleanName)
+      for (chunk in selectedItems.chunked(200)) {
+        val batch = db.batch()
+        var chunkWrites = 0
 
-        // Try matching an existing item in the user's shopping list by normalized tokens
-        val lineTokens = priceKey.split('_').filter { it.length >= 3 }.toSet()
-        val matchedItem =
-          existingItems.firstOrNull { candidate ->
-            if (candidate.id in usedExistingIds) return@firstOrNull false
-            val candKey = normalizePriceKey(candidate.name, candidate.barcode)
-            val candTokens = candKey.split('_').filter { it.length >= 3 }.toSet()
-            candKey == priceKey ||
-              (lineTokens.isNotEmpty() && candTokens.isNotEmpty() && lineTokens.intersect(candTokens).isNotEmpty())
+        for (line in chunk) {
+          val cleanName = line.name.trim().take(120)
+          if (cleanName.isEmpty()) continue
+          val priceKey = normalizePriceKey(cleanName)
+
+          // Try matching an existing item in the user's shopping list by normalized tokens
+          val lineTokens = priceKey.split('_').filter { it.length >= 3 }.toSet()
+          val matchedItem =
+            existingItems.firstOrNull { candidate ->
+              if (candidate.id.isBlank() || candidate.id in usedExistingIds) return@firstOrNull false
+              val candKey = normalizePriceKey(candidate.name, candidate.barcode)
+              val candTokens = candKey.split('_').filter { it.length >= 3 }.toSet()
+              candKey == priceKey ||
+                (lineTokens.isNotEmpty() && candTokens.isNotEmpty() && lineTokens.intersect(candTokens).isNotEmpty())
+            }
+
+          if (matchedItem != null) {
+            usedExistingIds += matchedItem.id
+            batch.update(
+              itemsCollection(uid).document(matchedItem.id),
+              mapOf(
+                "purchased" to true,
+                "unitPriceEur" to line.unitPriceEur.coerceIn(0.0, 10000.0),
+                "quantity" to line.quantity.coerceIn(1L, 999L),
+                "updatedAt" to FieldValue.serverTimestamp(),
+              ),
+            )
+          } else {
+            val newDoc = itemsCollection(uid).document()
+            batch.set(
+              newDoc,
+              hashMapOf<String, Any>(
+                "userId" to uid,
+                "name" to cleanName,
+                "category" to line.category.trim().ifEmpty { "Despensa y Conservas" }.take(50),
+                "quantity" to line.quantity.coerceIn(1L, 999L),
+                "unitLabel" to "ud",
+                "unitPriceEur" to line.unitPriceEur.coerceIn(0.0, 10000.0),
+                "purchased" to true,
+                "barcode" to "",
+                "createdAt" to FieldValue.serverTimestamp(),
+                "updatedAt" to FieldValue.serverTimestamp(),
+              ),
+            )
           }
+          opsCount++
+          chunkWrites++
 
-        if (matchedItem != null) {
-          usedExistingIds += matchedItem.id
-          batch.update(
-            itemsCollection(uid).document(matchedItem.id),
-            mapOf(
-              "purchased" to true,
-              "unitPriceEur" to line.unitPriceEur.coerceIn(0.0, 10000.0),
-              "quantity" to line.quantity.coerceIn(1L, 999L),
-              "updatedAt" to FieldValue.serverTimestamp(),
-            ),
-          )
-        } else {
-          val newDoc = itemsCollection(uid).document()
-          batch.set(
-            newDoc,
-            hashMapOf<String, Any>(
-              "userId" to uid,
-              "name" to cleanName,
-              "category" to line.category.trim().ifEmpty { "Despensa y Conservas" }.take(50),
-              "quantity" to line.quantity.coerceIn(1L, 999L),
-              "unitLabel" to "ud",
-              "unitPriceEur" to line.unitPriceEur.coerceIn(0.0, 10000.0),
-              "purchased" to true,
-              "barcode" to "",
-              "createdAt" to FieldValue.serverTimestamp(),
-              "updatedAt" to FieldValue.serverTimestamp(),
-            ),
-          )
+          // Upsert last paid price into personal price_history (using normalizedKey as documentId)
+          if (line.unitPriceEur > 0.0) {
+            batch.set(
+              priceHistoryCollection(uid).document(priceKey),
+              hashMapOf<String, Any>(
+                "userId" to uid,
+                "normalizedKey" to priceKey,
+                "displayName" to cleanName,
+                "category" to line.category.trim().ifEmpty { "Despensa y Conservas" }.take(50),
+                "lastPriceEur" to line.unitPriceEur.coerceIn(0.0, 10000.0),
+                "storeName" to store,
+                "barcode" to (matchedItem?.barcode ?: ""),
+                "updatedAt" to FieldValue.serverTimestamp(),
+              ),
+            )
+            chunkWrites++
+          }
         }
-        opsCount++
 
-        // Upsert last paid price into personal price_history (using normalizedKey as documentId)
-        if (line.unitPriceEur > 0.0) {
-          batch.set(
-            priceHistoryCollection(uid).document(priceKey),
-            hashMapOf<String, Any>(
-              "userId" to uid,
-              "normalizedKey" to priceKey,
-              "displayName" to cleanName,
-              "category" to line.category.trim().ifEmpty { "Despensa y Conservas" }.take(50),
-              "lastPriceEur" to line.unitPriceEur.coerceIn(0.0, 10000.0),
-              "storeName" to store,
-              "barcode" to (matchedItem?.barcode ?: ""),
-              "updatedAt" to FieldValue.serverTimestamp(),
-            ),
-          )
+        if (chunkWrites > 0) {
+          batch.commit().await()
         }
       }
 
-      batch.commit().await()
       Result.success(opsCount)
     } catch (e: CancellationException) {
       throw e
@@ -399,10 +440,12 @@ class ShoppingListRepository(
   }
 
   suspend fun deletePriceHistoryEntry(priceId: String): Result<Unit> {
+    val cleanId = priceId.trim()
+    if (cleanId.isEmpty()) return Result.failure(IllegalArgumentException("ID de historial inválido."))
     val uid = runCatching { requireUserId() }.getOrElse { return Result.failure(it) }
-    val path = "users/$uid/price_history/$priceId"
+    val path = "users/$uid/price_history/$cleanId"
     return try {
-      priceHistoryCollection(uid).document(priceId).delete().await()
+      priceHistoryCollection(uid).document(cleanId).delete().await()
       Result.success(Unit)
     } catch (e: CancellationException) {
       throw e

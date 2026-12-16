@@ -282,6 +282,8 @@ class FoodRepository(
       proteins100g = nutriments?.proteins100g,
       scannedAt = System.currentTimeMillis(),
       categoriesTags = categoriesTags ?: emptyList(),
+      carbs100g = nutriments?.carbohydrates100g,
+      fat100g = nutriments?.fat100g,
     )
   }
 
@@ -345,6 +347,8 @@ class FoodRepository(
       proteins100g = proteins100g,
       scannedAt = scannedAt,
       categoriesTags = categoriesTags,
+      carbs100g = carbs100g,
+      fat100g = fat100g,
     )
   }
 
@@ -388,6 +392,8 @@ class FoodRepository(
       proteins100g = proteins100g,
       scannedAt = scannedAt,
       categoriesTags = categoriesTags,
+      carbs100g = carbs100g,
+      fat100g = fat100g,
     )
   }
 }

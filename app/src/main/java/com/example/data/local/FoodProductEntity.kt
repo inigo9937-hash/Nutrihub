@@ -32,6 +32,8 @@ data class FoodProductEntity(
   val proteins100g: Double?,
   val scannedAt: Long,
   val categoriesTags: List<String> = emptyList(),
+  val carbs100g: Double? = null,
+  val fat100g: Double? = null,
 )
 
 @Entity(tableName = "saved_comparisons")

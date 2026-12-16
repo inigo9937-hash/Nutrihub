@@ -47,8 +47,8 @@ import com.example.domain.logic.AlertSeverity
 import com.example.domain.logic.HealthAlert
 import com.example.domain.model.FoodProduct
 import com.example.domain.model.QualitativeEvaluation
-import com.example.ui.theme.QualityGradeC
 import com.example.ui.theme.QualityGradeCContainer
+import com.example.ui.theme.QualityGradeCInk
 import com.example.ui.theme.QualityGradeE
 import com.example.ui.theme.QualityGradeEContainer
 
@@ -180,7 +180,7 @@ fun ProductEvaluationCard(
         if (alerts.isNotEmpty()) {
           Spacer(Modifier.height(6.dp))
           val hasCritical = alerts.any { it.severity == AlertSeverity.CRITICAL }
-          val fg = if (hasCritical) QualityGradeE else QualityGradeC
+          val fg = if (hasCritical) QualityGradeE else QualityGradeCInk
           val bg = if (hasCritical) QualityGradeEContainer else QualityGradeCContainer
           Surface(
             color = bg,

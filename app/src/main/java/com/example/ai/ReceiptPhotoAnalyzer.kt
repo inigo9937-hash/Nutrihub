@@ -1,44 +1,20 @@
 package com.example.ai
 
 import android.graphics.Bitmap
-import android.util.Log
 import com.example.domain.model.SupermarketSection
 import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.QuotaExceededException
-import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
 private const val TAG = "ReceiptPhotoAnalyzer"
 private const val PRIMARY_TIMEOUT_MS = 28_000L
 private const val FALLBACK_TIMEOUT_MS = 38_000L
-
-private val TRANSIENT_HTTP_REGEX = Regex("\\b(?:429|503|504)\\b")
-private val NON_TRANSIENT_HTTP_REGEX = Regex("\\b(?:400|401|403)\\b")
-private val TRANSIENT_PHRASES =
-  listOf(
-    "unavailable",
-    "overloaded",
-    "high demand",
-    "resource exhausted",
-    "resource_exhausted",
-    "quota",
-    "rate limit",
-    "too many requests",
-    "deadline exceeded",
-  )
 
 data class ReceiptLineItem(
   val name: String,
@@ -128,7 +104,13 @@ class ReceiptPhotoAnalyzer {
       }
 
     val jsonString =
-      runWithFallback { model ->
+      AiFallbackHelper.runWithFallback(
+        tag = TAG,
+        primaryModel = primaryModel,
+        fallbackModel = fallbackModel,
+        primaryTimeoutMs = PRIMARY_TIMEOUT_MS,
+        fallbackTimeoutMs = FALLBACK_TIMEOUT_MS,
+      ) { model ->
         val buffer = StringBuilder()
         model.generateContentStream(prompt).collect { chunk ->
           val delta = chunk.text
@@ -136,7 +118,7 @@ class ReceiptPhotoAnalyzer {
             buffer.append(delta)
           }
         }
-        buffer.toString()
+        AiFallbackHelper.sanitizeJsonPayload(buffer.toString())
       }
 
     if (jsonString.isBlank()) {
@@ -187,30 +169,5 @@ class ReceiptPhotoAnalyzer {
       receiptTotalEur = if (declaredTotal > 0.0) declaredTotal else computedSum,
       items = parsedItems,
     )
-  }
-
-  private fun isTransientAiFailure(e: Exception): Boolean {
-    if (e is RequestTimeoutException || e is QuotaExceededException) return true
-    if (e is ServerException) {
-      val msg = e.message.orEmpty().lowercase()
-      if ("app check" in msg || NON_TRANSIENT_HTTP_REGEX.containsMatchIn(msg)) return false
-      return TRANSIENT_HTTP_REGEX.containsMatchIn(msg) || TRANSIENT_PHRASES.any { it in msg }
-    }
-    return false
-  }
-
-  private suspend fun <T> runWithFallback(block: suspend (GenerativeModel) -> T): T {
-    try {
-      return withTimeout(PRIMARY_TIMEOUT_MS) { block(primaryModel) }
-    } catch (e: TimeoutCancellationException) {
-      currentCoroutineContext().ensureActive()
-      Log.w(TAG, "Primary receipt model timed out; falling back", e)
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      if (!isTransientAiFailure(e)) throw e
-      Log.w(TAG, "Primary receipt model transient error; falling back", e)
-    }
-    return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallbackModel) }
   }
 }

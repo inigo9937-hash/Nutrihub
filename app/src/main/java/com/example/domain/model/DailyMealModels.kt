@@ -4,6 +4,7 @@ import androidx.annotation.Keep
 import com.example.ai.MealAnalysisResult
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
+import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -11,6 +12,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Keep
+@IgnoreExtraProperties
 data class DailyMealEntry(
   @DocumentId val id: String = "",
   val userId: String = "",
@@ -103,8 +105,8 @@ fun buildDailyMealDraftFromProduct(
     source = "barcode",
     caloriesKcal = ((product.energyKcal100g ?: 0.0) * factor).roundToInt().coerceIn(0, 15000),
     proteinGrams = ((product.proteins100g ?: 0.0) * factor).coerceIn(0.0, 1000.0),
-    carbsGrams = ((product.sugars100g ?: 0.0) * factor).coerceIn(0.0, 1000.0),
-    fatGrams = ((product.saturatedFat100g ?: 0.0) * factor).coerceIn(0.0, 1000.0),
+    carbsGrams = (((product.carbs100g ?: product.sugars100g) ?: 0.0) * factor).coerceIn(0.0, 1000.0),
+    fatGrams = (((product.fat100g ?: product.saturatedFat100g) ?: 0.0) * factor).coerceIn(0.0, 1000.0),
     highSugar = product.sugarsLevel == NutrientLevel.HIGH || (product.sugars100g ?: 0.0) >= 15.0,
     highSalt = product.saltLevel == NutrientLevel.HIGH || (product.salt100g ?: 0.0) >= 1.5,
     ultraprocessed = product.novaGroup == NovaGroup.NOVA_4,

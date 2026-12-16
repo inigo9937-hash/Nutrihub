@@ -10,6 +10,7 @@ import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
@@ -49,8 +50,16 @@ class DailyMealsRepository(
         Result.success(entries)
       }
       .catch { e ->
-        handleFirestoreError(e, OperationType.LIST, path, auth)
-        emit(Result.failure(e))
+        val firestoreError =
+          generateSequence(e) { it.cause }
+            .filterIsInstance<FirebaseFirestoreException>()
+            .firstOrNull()
+        if (firestoreError == null && e is CancellationException) throw e
+        val loggedError = firestoreError ?: e
+        if (auth.currentUser?.uid == userId) {
+          handleFirestoreError(loggedError, OperationType.LIST, path, auth)
+        }
+        emit(Result.failure(loggedError))
       }
   }
 
@@ -89,10 +98,14 @@ class DailyMealsRepository(
   }
 
   suspend fun deleteMealEntry(mealId: String): Result<Unit> {
+    val cleanId = mealId.trim()
+    if (cleanId.isEmpty()) {
+      return Result.failure(IllegalArgumentException("ID de comida inválido."))
+    }
     val uid = runCatching { requireUserId() }.getOrElse { return Result.failure(it) }
-    val path = "users/$uid/daily_meals/$mealId"
+    val path = "users/$uid/daily_meals/$cleanId"
     return try {
-      mealsCollection(uid).document(mealId).delete().await()
+      mealsCollection(uid).document(cleanId).delete().await()
       Result.success(Unit)
     } catch (e: CancellationException) {
       throw e

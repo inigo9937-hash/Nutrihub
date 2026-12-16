@@ -396,9 +396,11 @@ class NutriCataViewModel(application: Application) : AndroidViewModel(applicatio
   }
 
   fun addHealthProfile(name: String) {
+    val cleanName = name.trim()
+    if (cleanName.isEmpty()) return
     viewModelScope.launch {
-      healthPrefs.addProfile(name)
-      _toastEvents.tryEmit("Perfil \"${name.trim()}\" creado")
+      healthPrefs.addProfile(cleanName)
+      _toastEvents.tryEmit("Perfil \"$cleanName\" creado")
     }
   }
 

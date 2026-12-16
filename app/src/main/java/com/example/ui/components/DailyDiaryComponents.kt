@@ -56,8 +56,10 @@ import com.example.domain.model.FoodProduct
 import com.example.domain.model.MEAL_TYPE_OPTIONS
 import com.example.ui.auth.GoogleSignInButton
 import com.example.ui.auth.authStateFlow
+import com.example.ui.theme.CharcoalInk
 import com.example.ui.theme.QualityGradeC
 import com.example.ui.theme.QualityGradeCContainer
+import com.example.ui.theme.QualityGradeCInk
 import com.example.ui.theme.QualityGradeE
 import com.example.ui.theme.QualityGradeEContainer
 import com.example.ui.viewmodel.DailyDiaryUiState
@@ -214,7 +216,7 @@ fun DailySummaryPanel(
           Icon(
             imageVector = Icons.Outlined.WarningAmber,
             contentDescription = null,
-            tint = QualityGradeC,
+            tint = QualityGradeCInk,
             modifier = Modifier.size(18.dp),
           )
           Spacer(Modifier.width(8.dp))
@@ -222,7 +224,7 @@ fun DailySummaryPanel(
             text = "Acumulado de avisos hoy",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
-            color = QualityGradeC,
+            color = QualityGradeCInk,
           )
         }
         val notes = buildList {
@@ -233,7 +235,7 @@ fun DailySummaryPanel(
         Text(
           text = notes.joinToString(" · "),
           style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurface,
+          color = CharcoalInk,
         )
       }
     }
@@ -408,7 +410,7 @@ private fun SmallWarningTag(text: String, critical: Boolean) {
     Text(
       text = text,
       style = MaterialTheme.typography.labelSmall,
-      color = if (critical) QualityGradeE else QualityGradeC,
+      color = if (critical) QualityGradeE else QualityGradeCInk,
       modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
     )
   }
